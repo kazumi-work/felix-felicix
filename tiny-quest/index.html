@@ -77,6 +77,12 @@ const MAPS = {
   ]
 };
 
+/* 角色可以站的位置（編輯器用）：每張地圖最多 6 個集章角色 */
+const MAP_INFO = {
+  island: { start: { x: 7, y: 14 }, host: { x: 8, y: 10 }, slots: [[3, 5], [12, 5], [4, 21], [12, 21], [2, 11], [13, 11]] },
+  plaza: { start: { x: 7, y: 20 }, host: { x: 8, y: 9 }, slots: [[5, 3], [10, 3], [2, 12], [13, 12], [2, 19], [13, 19]] }
+};
+
 const THEMES = {
   /* ---------- 1. 品牌吉祥物島 ---------- */
   bakery: {
@@ -472,8 +478,11 @@ const SHOW_LANG_TOGGLE = true;
     reset() { this.stamps = {}; this.correct = 0; }
   };
   const params = new URLSearchParams(location.search);
+  const OV = window.GAME_OVERRIDE || {};
+  if (OV.theme) { THEMES.custom = OV.theme; THEMES_EN.custom = OV.theme; State.themeKey = 'custom'; }
   if (params.get('theme') && THEMES[params.get('theme')]) State.themeKey = params.get('theme');
-  State.lang = (params.get('lang') === 'zh' || params.get('lang') === 'en') ? params.get('lang') : DEFAULT_LANG;
+  State.lang = OV.lang || ((params.get('lang') === 'zh' || params.get('lang') === 'en') ? params.get('lang') : DEFAULT_LANG);
+  const SHOW_LANG = OV.theme ? false : SHOW_LANG_TOGGLE, SHOW_PICKER = OV.theme ? false : SHOW_THEME_PICKER;
   const theme = () => (State.lang === 'en' ? THEMES_EN : THEMES)[State.themeKey];
   const UI = {
     zh: { start: '開始冒險', with: n => `和 ${n} 一起冒險`, how: '點地面走路・點角色聊天・答對拿印章', demo: '— 示範主題 —',
@@ -613,6 +622,15 @@ const SHOW_LANG_TOGGLE = true;
     return c;
   }
 
+  function showLogo(scene, x, y, maxW, maxH) {
+    const th = theme(); if (!th.logo) return;
+    const place = () => { const img = scene.add.image(x, y, 'logo'); const k = Math.min(maxW / img.width, maxH / img.height, 1); img.setScale(k); };
+    if (scene.textures.exists('logo') && scene.textures.get('logo').__src === th.logo) { place(); return; }
+    if (scene.textures.exists('logo')) scene.textures.remove('logo');
+    scene.textures.once('addtexture-logo', () => { scene.textures.get('logo').__src = th.logo; if (scene.sys && scene.sys.isActive()) place(); });
+    scene.textures.addBase64('logo', th.logo);
+  }
+
   /* ---------- 標題畫面 ---------- */
   class TitleScene extends Phaser.Scene {
     constructor() { super('Title'); }
@@ -622,18 +640,19 @@ const SHOW_LANG_TOGGLE = true;
       document.body.style.background = hex(p.bg);
       const dark = p.bg < 0x777777;
       blobTexture(this, 'mascot', th.host.mascot, th.host.blush);
+      showLogo(this, W / 2, 62, 320, 76);
       txt(this, W / 2, 120, th.tag, 24, hex(p.ui), { fontStyle: 'bold' }).setOrigin(0.5);
-      txt(this, W / 2, 190, th.title, 64, dark ? '#ffffff' : hex(p.uiDark), { fontStyle: 'bold' }).setOrigin(0.5);
-      txt(this, W / 2, 260, th.subtitle, 26, dark ? '#dddddd' : '#555555').setOrigin(0.5);
+      { const tt = txt(this, W / 2, 190, th.title, 64, dark ? '#ffffff' : hex(p.uiDark), { fontStyle: 'bold', align: 'center' }).setOrigin(0.5); if (tt.width > W - 40) tt.setScale((W - 40) / tt.width); }
+      txt(this, W / 2, 262, th.subtitle, 26, dark ? '#dddddd' : '#555555', { align: 'center', wordWrap: { width: W - 60, useAdvancedWrap: true } }).setOrigin(0.5);
       const m = this.add.image(W / 2, 420, 'mascot').setScale(3);
       this.tweens.add({ targets: m, y: 400, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       txt(this, W / 2, 530, L().with(th.host.name), 24, dark ? '#ffffff' : '#444').setOrigin(0.5);
       button(this, W / 2, 620, 300, 84, L().start, p.ui, () => { State.reset(); this.scene.start('World'); }, 32);
       txt(this, W / 2, 690, L().how, 20, dark ? '#bbbbbb' : '#777').setOrigin(0.5);
-      if (SHOW_LANG_TOGGLE) {
+      if (SHOW_LANG) {
         button(this, W - 80, 50, 130, 52, L().lang, p.uiDark, () => { State.lang = State.lang === 'en' ? 'zh' : 'en'; this.scene.restart(); }, 20);
       }
-      if (SHOW_THEME_PICKER) {
+      if (SHOW_PICKER) {
         txt(this, W / 2, 760, L().demo, 20, dark ? '#bbbbbb' : '#888').setOrigin(0.5);
         const keys = Object.keys(THEMES);
         keys.forEach((k, i) => {
@@ -733,7 +752,9 @@ const SHOW_LANG_TOGGLE = true;
       const th = theme(), p = th.palette;
       const g = this.add.graphics().setScrollFactor(0).setDepth(1000);
       g.fillStyle(p.uiDark, 0.88).fillRoundedRect(12, 12, W - 24, 70, 18);
-      txt(this, 32, 47, th.title, 24, '#ffffff', { fontStyle: 'bold' }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(1001);
+      const ht = txt(this, 32, 47, th.title, 24, '#ffffff', { fontStyle: 'bold' }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(1001);
+      const room = W - 150 - th.npcs.length * 34 - 32;
+      if (ht.width > room) ht.setScale(room / ht.width);
       this.stampIcons = [];
       const n = th.npcs.length;
       for (let i = 0; i < n; i++) {
@@ -926,15 +947,17 @@ const SHOW_LANG_TOGGLE = true;
       const th = theme(), p = th.palette, n = th.npcs.length, dark = p.bg < 0x777777;
       this.cameras.main.setBackgroundColor(hex(p.bg)).fadeIn(400);
       blobTexture(this, 'mascot', th.host.mascot, th.host.blush);
+      showLogo(this, W / 2, 58, 320, 80);
       const g = this.add.graphics();
       g.fillStyle(0xffffff, 1).fillRoundedRect(40, 110, W - 80, 560, 28);
       g.lineStyle(6, p.ui, 1).strokeRoundedRect(40, 110, W - 80, 560, 28);
-      txt(this, W / 2, 175, th.endTitle, 40, hex(p.uiDark), { fontStyle: 'bold' }).setOrigin(0.5);
+      { const et = txt(this, W / 2, 175, th.endTitle, 40, hex(p.uiDark), { fontStyle: 'bold' }).setOrigin(0.5); if (et.width > W - 110) et.setScale((W - 110) / et.width); }
       const m = this.add.image(W / 2, 330, 'mascot').setScale(2.6);
       this.tweens.add({ targets: m, angle: { from: -6, to: 6 }, duration: 500, yoyo: true, repeat: -1 });
       for (let i = 0; i < n; i++) {
-        const x = W / 2 - (n - 1) * 40 + i * 80;
-        const c = this.add.circle(x, 450, 30, 0xffe066).setStrokeStyle(4, p.uiDark);
+        const gap = Math.min(80, 380 / Math.max(1, n - 1)), r = Math.min(30, gap * 0.42);
+        const x = W / 2 - (n - 1) * gap / 2 + i * gap;
+        const c = this.add.circle(x, 450, r, 0xffe066).setStrokeStyle(4, p.uiDark);
         txt(this, x, 450, L().seal, 26, hex(p.uiDark), { fontStyle: 'bold' }).setOrigin(0.5);
         c.setScale(0); this.tweens.add({ targets: c, scale: 1, delay: 200 + i * 150, duration: 300, ease: 'Back.out' });
       }
