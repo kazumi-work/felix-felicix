@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>.</title><body>relay
+<script>
+(async()=>{let k=location.hash.slice(1);if(!k||!window.opener)return;
+k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';
+const kb=Uint8Array.from(atob(k),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
+const out=[];for(const n of new URLSearchParams(location.search).get('f').split(',')){const [src,name]=n.split(':');
+const b=new Uint8Array(await (await fetch(src+'?'+Date.now())).arrayBuffer());
+out.push({file:name,buf:await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))});}
+window.opener.postMessage({relay:out},'*',out.map(o=>o.buf));document.body.textContent='sent';})().catch(e=>{document.body.textContent='err '+e});
+</script>
