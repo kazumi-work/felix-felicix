@@ -1,7 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>.</title><body>p
-<script>
-(async()=>{const T=window.parent!==window?window.parent:null;if(!T)return;const out=[];
-for(const n of new URLSearchParams(location.search).get('f').split(',')){const [src,name]=n.split('|');
-const buf=await (await fetch(src)).arrayBuffer();out.push({file:name,buf});}
-T.postMessage({relay:out},'*',out.map(o=>o.buf));document.body.textContent='sent';})().catch(e=>{document.body.textContent='err '+e});
-</script>
