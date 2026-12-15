@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--c:#7A4B2A;--ink:#211d1a;--mute:#6f6862;--line:#e9e4df;--bg:#f7f5f2;--card:#fff;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;gap:14px;align-items:center;margin:8px 0 18px}
+header img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line)}
+.mono{width:56px;height:56px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex:none}
+h1{font-size:21px;margin:0;line-height:1.25}
+.intro{color:var(--mute);font-size:14px;margin:3px 0 0;line-height:1.45}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+p{line-height:1.5}
+.lc{background:var(--c);color:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 30px color-mix(in srgb,var(--c) 30%,transparent);position:relative;overflow:hidden}
+.lc:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+.lc .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lc .biz{font-weight:700;font-size:16px}.lc .who{font-size:13px;opacity:.85;margin-top:2px}
+.lc .count{font-size:30px;font-weight:800;line-height:1}.lc .count small{font-size:14px;font-weight:600;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 10px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:20px}
+.st.on{background:#fff;border:0;color:var(--c);animation:pop .35s ease-out}
+.st.goal{border-style:solid}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.lc .goaltxt{font-size:14px;opacity:.95}
+.ready{background:#fff;color:var(--c);border-radius:12px;padding:10px 12px;font-weight:700;margin-top:12px;text-align:center}
+.qr{display:flex;gap:14px;align-items:center}
+.qr canvas,.qr img{width:120px;height:120px;flex:none;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line)}
+.qr .t{font-size:13px;color:var(--mute);line-height:1.5}
+.cid{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:18px;letter-spacing:1px;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #d7d0ca;border-radius:10px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid color-mix(in srgb,var(--c) 40%,transparent);border-color:var(--c)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:#4d4744;line-height:1.45}
+.check input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--c)}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--c);color:#fff;font:inherit;font-weight:700;font-size:16px;padding:14px;margin-top:14px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:#fff;color:var(--c);border:1px solid var(--c)}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+.big{font-size:22px;padding:16px}
+.link{background:none;border:0;color:var(--c);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-decoration:underline}
+.err{background:#fdecea;color:#8a1c12;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.note{background:color-mix(in srgb,var(--c) 9%,#fff);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.res{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;cursor:pointer;width:100%;font:inherit;color:inherit;text-align:left}
+.res b{display:block}.res small{color:var(--mute)}
+.pill{background:var(--c);color:#fff;border-radius:20px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.muted{color:var(--mute);font-size:13px}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+.foot{text-align:center;color:#a39b95;font-size:11px;margin-top:22px}
+.hidden{display:none}
+.sign{max-width:640px;margin:0 auto;padding:40px 24px;text-align:center}
+.sign h1{font-size:34px;margin:10px 0}.sign .rw{font-size:22px;margin:8px 0 24px}
+.sign #signqr{width:300px;height:300px;margin:0 auto;display:block}
+.sign .scan{font-size:20px;font-weight:700;margin-top:18px}
+@media print{.noprint{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div style="background:#2b2b2b;color:#fff;font:13px sans-serif;text-align:center;padding:8px">示範版 · 資料只存在這個分頁 · 店員頁：<a style="color:#ffd08a" href="?staff=1">?staff=1</a>，密碼 2468</div>
+<div id="app" class="wrap"></div>
+<script>
+/* qrcode-generator (c) 2009 Kazuhiko Arase, MIT licence, https://github.com/kazuhikoarase/qrcode-generator */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+/**
+ * Loyalty Stamp Card — pure logic (no Google services). Tested with Node.
+ */
+
+var CODE_CHARS_ = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+/** Random card id like K7M2-QX9P (8 chars, ~10^12 combinations). */
+function makeCardId_(rand) {
+  rand = rand || Math.random;
+  var s = '';
+  for (var i = 0; i < 8; i++) s += CODE_CHARS_.charAt(Math.floor(rand() * CODE_CHARS_.length));
+  return s.slice(0, 4) + '-' + s.slice(4);
+}
+
+function cleanCardId_(v) {
+  var s = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (s.length !== 8) return '';
+  return s.slice(0, 4) + '-' + s.slice(4);
+}
+
+/** Digits only; keeps a leading + as 00 so +886 and 00886 match. */
+function normPhone_(v) {
+  var s = String(v || '').trim();
+  var plus = s.charAt(0) === '+';
+  var d = s.replace(/\D/g, '');
+  return plus ? '00' + d : d;
+}
+
+/** Two phones are the same if one ends with the other's last 8+ digits (handles +886 912… vs 0912…). */
+function samePhone_(a, b) {
+  a = normPhone_(a); b = normPhone_(b);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  var n = Math.min(a.length, b.length, 9);
+  if (n < 8) return false;
+  return a.slice(-n) === b.slice(-n);
+}
+
+function clean_(v, max) {
+  var s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  if (max) s = s.slice(0, max);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+function validEmail_(e) { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(String(e || '')); }
+
+function firstName_(name) {
+  var s = String(name || '').trim();
+  if (!s) return '';
+  if (/[぀-鿿가-힯]/.test(s)) return s.length > 1 ? s.slice(0, 1) + '○' + (s.length > 2 ? s.slice(-1) : '') : s;
+  return s.split(/\s+/)[0];
+}
+
+/**
+ * Add stamps to a card.
+ * card: {stamps, total, lastStampMs}
+ * rules: {need, maxPerVisit, cooldownMin}
+ * Returns {ok, error?, stamps, total, rewardsReady}
+ */
+function addStamps_(card, n, rules, nowMs, force) {
+  n = Math.floor(Number(n));
+  if (!(n >= 1)) return { ok: false, error: 'amount' };
+  if (n > rules.maxPerVisit) return { ok: false, error: 'max', max: rules.maxPerVisit };
+  if (!force && card.lastStampMs && rules.cooldownMin > 0) {
+    var mins = (nowMs - card.lastStampMs) / 60000;
+    if (mins >= 0 && mins < rules.cooldownMin) return { ok: false, error: 'cooldown', wait: Math.ceil(rules.cooldownMin - mins) };
+  }
+  var stamps = (Number(card.stamps) || 0) + n;
+  var total = (Number(card.total) || 0) + n;
+  return { ok: true, stamps: stamps, total: total, rewardsReady: Math.floor(stamps / rules.need) };
+}
+
+/** Use one reward: removes `need` stamps, extra stamps carry over. */
+function redeem_(card, rules) {
+  var stamps = Number(card.stamps) || 0;
+  if (stamps < rules.need) return { ok: false, error: 'notenough', missing: rules.need - stamps };
+  return { ok: true, stamps: stamps - rules.need, redeemed: (Number(card.redeemed) || 0) + 1 };
+}
+
+/** Simple PIN lockout: after 5 wrong tries, locked for 15 minutes. state = {fails, until} */
+function pinCheck_(pin, realPin, state, nowMs) {
+  state = state || { fails: 0, until: 0 };
+  if (state.until && nowMs < state.until) return { ok: false, locked: true, state: state };
+  var good = String(realPin || '').length >= 4 && String(pin || '') === String(realPin);
+  if (good) return { ok: true, state: { fails: 0, until: 0 } };
+  var fails = (state.fails || 0) + 1;
+  return { ok: false, locked: fails >= 5, state: { fails: fails >= 5 ? 0 : fails, until: fails >= 5 ? nowMs + 15 * 60000 : 0 } };
+}
+
+
+// In-browser demo backend (no Google needed). Data lives in this tab only.
+(function(){
+  var rules = { need: 8, maxPerVisit: 5, cooldownMin: 30 }, PIN = '2468';
+  var cards = [
+    { id: 'BEAN-2468', name: 'Ana Costa', phone: '0912345678', stamps: 6, total: 22, redeemed: 2, last: 0 },
+    { id: 'LATT-3579', name: 'Kenji Mori', phone: '0987654321', stamps: 8, total: 8, redeemed: 0, last: 0 }
+  ];
+  function view(c, staff){ var o = { id: c.id, name: staff ? c.name : firstName_(c.name), stamps: c.stamps, need: rules.need, rewardsReady: Math.floor(c.stamps / rules.need), redeemed: c.redeemed, reward: (window.BOOT && BOOT.pub.reward) || '1 free coffee', active: true };
+    if (staff) { o.phone = '•••' + c.phone.slice(-4); o.last = c.last ? new Date(c.last).toLocaleString() : ''; o.total = c.total; } return o; }
+  function byId(id){ id = cleanCardId_(id); return cards.filter(function(c){ return c.id === id; })[0]; }
+  function pinOk(p){ return String(p) === PIN; }
+  window.DEMO_API = {
+    apiCard: function(id){ var c = byId(id); return c ? { ok: true, card: view(c) } : { ok: false, error: 'notfound' }; },
+    apiFind: function(p){ var c = cards.filter(function(c){ return samePhone_(c.phone, p); })[0]; return c ? { ok: true, card: view(c) } : { ok: false, error: 'notfound' }; },
+    apiJoin: function(d){ if (d.pin != null && !pinOk(d.pin)) return { ok: false, error: 'pin' }; if (!d.consent) return { ok: false, error: 'consent' };
+      var ex = cards.filter(function(c){ return samePhone_(c.phone, d.phone); })[0]; if (ex) return { ok: true, existing: true, card: view(ex, d.pin != null) };
+      var c = { id: makeCardId_(), name: d.name, phone: normPhone_(d.phone), stamps: 1, total: 1, redeemed: 0, last: Date.now() }; cards.push(c); return { ok: true, card: view(c, d.pin != null) }; },
+    apiStaffLogin: function(p){ return pinOk(p) ? { ok: true } : { ok: false, error: 'pin' }; },
+    apiStaffSearch: function(p, q){ if (!pinOk(p)) return { ok: false, error: 'pin' }; q = String(q).toLowerCase(); var d = q.replace(/\D/g, '');
+      return { ok: true, list: cards.filter(function(c){ return (d.length >= 4 && c.phone.slice(-d.length) === d) || (!d && c.name.toLowerCase().indexOf(q) >= 0) || cleanCardId_(q) === c.id; }).map(function(c){ return view(c, true); }) }; },
+    apiStaffCard: function(p, id){ if (!pinOk(p)) return { ok: false, error: 'pin' }; var c = byId(id); return c ? { ok: true, card: view(c, true) } : { ok: false, error: 'notfound' }; },
+    apiStaffStamp: function(p, id, n, force){ if (!pinOk(p)) return { ok: false, error: 'pin' }; var c = byId(id); var before = Math.floor(c.stamps / rules.need);
+      var r = addStamps_({ stamps: c.stamps, total: c.total, lastStampMs: c.last }, n, rules, Date.now(), force); if (!r.ok) return r;
+      c.stamps = r.stamps; c.total = r.total; c.last = Date.now(); return { ok: true, card: view(c, true), newReward: r.rewardsReady > before }; },
+    apiStaffRedeem: function(p, id){ if (!pinOk(p)) return { ok: false, error: 'pin' }; var c = byId(id); var r = redeem_(c, rules); if (!r.ok) return r; c.stamps = r.stamps; c.redeemed = r.redeemed; return { ok: true, card: view(c, true) }; }
+  };
+})();
+
+</script>
+<script>
+var BOOT = (function(){var b={"pub": {"businessName": "豆在這咖啡", "intro": "巷口的自家烘焙。", "color": "#7A4B2A", "logo": "", "reward": "免費咖啡一杯", "need": 8, "maxPerVisit": 5, "cooldown": 30, "askEmail": "optional", "privacy": "", "terms": "每杯飲料蓋一點，點數不會過期。\n店員頁示範密碼：2468", "lang": "zh", "bonus": 1}, "url": "", "mode": "customer", "card": ""};var q=new URLSearchParams(location.search);b.url=location.href.split("?")[0].split("#")[0];if(q.get("staff"))b.mode="staff";if(q.get("sign"))b.mode="sign";if(q.get("c"))b.card=q.get("c").toUpperCase();return b;})();
+var P = BOOT.pub, L = P.lang || 'en';
+var TX = {
+ en:{collect:'Collect {n} stamps, get {r}',get:'Get my free card',have:'I already have a card',name:'Your name',phone:'Mobile number',email:'Email',opt:'(optional)',consent:'I agree that {b} keeps my name and number to run this loyalty card.',mk:'Send me news and offers (optional)',join:'Create my card',find:'Find my card',findHint:'Type the mobile number you joined with.',back:'Back',stamps:'stamps',of:'of',toGo:'{k} more to your reward',ready:'🎉 Reward ready: {r}',readyN:'🎉 {k} rewards ready: {r}',showStaff:'Show this to staff to collect a stamp.',save:'Tip: add this page to your home screen so your card is always one tap away.',notYou:'Not your card?',switchCard:'Use another card',welcomeBack:'Welcome back! You already have a card.',notfound:'We couldn\'t find a card with that number.',errName:'Please type your name.',errPhone:'Please type a valid mobile number.',errEmail:'Please check your email.',errConsent:'Please tick the box to continue.',busy:'Busy, please try again.',net:'Connection problem, please try again.',rules:'Card rules',redeemed:'Rewards used',
+  staff:'Staff',pin:'Staff PIN',enter:'Enter',remember:'Remember on this device',wrongPin:'Wrong PIN.',locked:'Too many wrong tries. Try again in 15 minutes.',search:'Phone (last 4 digits), name or card ID',newCust:'New customer',scanHint:'Customers can also show the QR on their card: scan it with this device\'s camera.',add:'Add',addStamp:'+{n}',useReward:'Use reward: {r}',added:'Added! Now {s} stamps.',used:'Reward used. Now {s} stamps.',newReward:'🎉 Reward unlocked!',cool:'This card already got a stamp in the last {w} minutes.',addAnyway:'Add anyway',notenough:'Not enough stamps yet.',blocked:'This card is not active.',last:'Last stamp',total:'Total stamps',sign:'Print counter sign',logout:'Lock',noResults:'No match.',scanJoin:'Scan for your free loyalty card',max:'You can add at most {m} stamps at once.',created:'Card created ✅',print:'Print'},
+ zh:{collect:'集滿 {n} 點，送 {r}',get:'免費領取集點卡',have:'我已經有卡了',name:'您的名字',phone:'手機號碼',email:'Email',opt:'（可不填）',consent:'我同意 {b} 保存我的名字和手機，用於這張集點卡。',mk:'願意收到優惠消息（可不勾）',join:'建立我的集點卡',find:'找我的卡',findHint:'輸入您加入時用的手機號碼。',back:'返回',stamps:'點',of:'/',toGo:'再 {k} 點就能兌換',ready:'🎉 可以兌換：{r}',readyN:'🎉 有 {k} 份可兌換：{r}',showStaff:'結帳時把這個畫面給店員蓋章。',save:'小提醒：把這頁「加入主畫面」，下次一點就打開。',notYou:'不是您的卡？',switchCard:'換一張卡',welcomeBack:'歡迎回來！您已經有集點卡了。',notfound:'找不到這個號碼的集點卡。',errName:'請填寫名字。',errPhone:'請填寫正確的手機號碼。',errEmail:'請檢查 Email。',errConsent:'請先勾選同意。',busy:'系統忙碌，請再試一次。',net:'連線有問題，請再試一次。',rules:'集點說明',redeemed:'已兌換',
+  staff:'店員',pin:'店員密碼',enter:'進入',remember:'在這台裝置記住',wrongPin:'密碼錯誤。',locked:'錯太多次了，請 15 分鐘後再試。',search:'手機末 4 碼、名字或卡號',newCust:'新客人',scanHint:'客人也可以出示卡上的 QR，用這台裝置的相機掃描。',add:'加點',addStamp:'+{n}',useReward:'兌換：{r}',added:'已加點！現在 {s} 點。',used:'已兌換。現在 {s} 點。',newReward:'🎉 集滿可兌換！',cool:'這張卡在 {w} 分鐘內已經蓋過章。',addAnyway:'仍要加點',notenough:'點數還不夠。',blocked:'這張卡已停用。',last:'上次蓋章',total:'累積點數',sign:'列印櫃台 QR 立牌',logout:'鎖定',noResults:'找不到。',scanJoin:'掃描領取免費集點卡',max:'一次最多加 {m} 點。',created:'已建立集點卡 ✅',print:'列印'},
+ es:{collect:'Junta {n} sellos y llévate {r}',get:'Obtener mi tarjeta gratis',have:'Ya tengo tarjeta',name:'Tu nombre',phone:'Teléfono móvil',email:'Email',opt:'(opcional)',consent:'Acepto que {b} guarde mi nombre y número para esta tarjeta de fidelidad.',mk:'Quiero recibir novedades y ofertas (opcional)',join:'Crear mi tarjeta',find:'Buscar mi tarjeta',findHint:'Escribe el móvil con el que te uniste.',back:'Volver',stamps:'sellos',of:'de',toGo:'Te faltan {k} para tu premio',ready:'🎉 Premio listo: {r}',readyN:'🎉 {k} premios listos: {r}',showStaff:'Muestra esto en caja para sumar un sello.',save:'Consejo: añade esta página a tu pantalla de inicio.',notYou:'¿No es tu tarjeta?',switchCard:'Usar otra tarjeta',welcomeBack:'¡Hola de nuevo! Ya tienes tarjeta.',notfound:'No encontramos una tarjeta con ese número.',errName:'Escribe tu nombre.',errPhone:'Escribe un móvil válido.',errEmail:'Revisa tu email.',errConsent:'Marca la casilla para continuar.',busy:'Ocupado, inténtalo de nuevo.',net:'Problema de conexión, inténtalo de nuevo.',rules:'Reglas',redeemed:'Premios usados',
+  staff:'Personal',pin:'PIN del personal',enter:'Entrar',remember:'Recordar en este dispositivo',wrongPin:'PIN incorrecto.',locked:'Demasiados intentos. Prueba en 15 minutos.',search:'Teléfono (últimos 4), nombre o ID',newCust:'Cliente nuevo',scanHint:'El cliente también puede mostrar el QR de su tarjeta: escanéalo con la cámara.',add:'Sumar',addStamp:'+{n}',useReward:'Canjear: {r}',added:'¡Listo! Ahora {s} sellos.',used:'Premio canjeado. Ahora {s} sellos.',newReward:'🎉 ¡Premio desbloqueado!',cool:'Esta tarjeta ya sumó un sello en los últimos {w} minutos.',addAnyway:'Sumar igualmente',notenough:'Aún no hay sellos suficientes.',blocked:'Tarjeta no activa.',last:'Último sello',total:'Sellos totales',sign:'Imprimir cartel QR',logout:'Bloquear',noResults:'Sin resultados.',scanJoin:'Escanea y obtén tu tarjeta gratis',max:'Máximo {m} sellos a la vez.',created:'Tarjeta creada ✅',print:'Imprimir'},
+ pt:{collect:'Junte {n} selos e ganhe {r}',get:'Pegar meu cartão grátis',have:'Já tenho cartão',name:'Seu nome',phone:'Celular',email:'Email',opt:'(opcional)',consent:'Concordo que {b} guarde meu nome e número para este cartão fidelidade.',mk:'Quero receber novidades e ofertas (opcional)',join:'Criar meu cartão',find:'Achar meu cartão',findHint:'Digite o celular que você usou.',back:'Voltar',stamps:'selos',of:'de',toGo:'Faltam {k} para o seu prêmio',ready:'🎉 Prêmio pronto: {r}',readyN:'🎉 {k} prêmios prontos: {r}',showStaff:'Mostre isto no caixa para ganhar um selo.',save:'Dica: adicione esta página à tela inicial.',notYou:'Não é o seu cartão?',switchCard:'Usar outro cartão',welcomeBack:'Que bom te ver! Você já tem cartão.',notfound:'Não achamos cartão com esse número.',errName:'Digite seu nome.',errPhone:'Digite um celular válido.',errEmail:'Confira seu email.',errConsent:'Marque a caixa para continuar.',busy:'Ocupado, tente de novo.',net:'Problema de conexão, tente de novo.',rules:'Regras',redeemed:'Prêmios usados',
+  staff:'Equipe',pin:'PIN da equipe',enter:'Entrar',remember:'Lembrar neste aparelho',wrongPin:'PIN errado.',locked:'Muitas tentativas. Tente em 15 minutos.',search:'Celular (4 últimos), nome ou ID',newCust:'Cliente novo',scanHint:'O cliente também pode mostrar o QR do cartão: escaneie com a câmera.',add:'Adicionar',addStamp:'+{n}',useReward:'Usar prêmio: {r}',added:'Pronto! Agora {s} selos.',used:'Prêmio usado. Agora {s} selos.',newReward:'🎉 Prêmio liberado!',cool:'Este cartão já ganhou selo nos últimos {w} minutos.',addAnyway:'Adicionar mesmo assim',notenough:'Ainda não tem selos suficientes.',blocked:'Cartão inativo.',last:'Último selo',total:'Total de selos',sign:'Imprimir placa QR',logout:'Bloquear',noResults:'Nada encontrado.',scanJoin:'Escaneie e pegue seu cartão grátis',max:'No máximo {m} selos por vez.',created:'Cartão criado ✅',print:'Imprimir'}
+};
+var T = TX[L] || TX.en;
+function t(k, o){ var s = T[k] || TX.en[k] || k; if (o) for (var x in o) s = s.split('{'+x+'}').join(o[x]); return s; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+document.documentElement.style.setProperty('--c', P.color || '#7A4B2A');
+document.documentElement.lang = L === 'zh' ? 'zh-Hant' : L;
+var app = $('app');
+var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set: function(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} } };
+
+function api(fn, args, ok, fail) {
+  if (window.google && google.script && google.script.run) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ (fail||netErr)(e); });
+    r[fn].apply(r, args);
+  } else if (window.DEMO_API) {
+    setTimeout(function(){ try { ok(window.DEMO_API[fn].apply(null, args)); } catch(e){ (fail||netErr)(e); } }, 250);
+  }
+}
+function netErr(){ showErr(t('net')); busy(false); }
+function showErr(msg){ var e = document.querySelector('.err'); if (e) { e.textContent = msg; e.classList.remove('hidden'); } else alert(msg); }
+function busy(on){ document.querySelectorAll('.btn').forEach(function(b){ b.disabled = !!on; }); }
+function errText(r){ return ({name:t('errName'),phone:t('errPhone'),email:t('errEmail'),consent:t('errConsent'),busy:t('busy'),notfound:t('notfound'),pin:t('wrongPin'),locked:t('locked'),notenough:t('notenough'),blocked:t('blocked'),max:t('max',{m:r.max}),spam:t('net')})[r.error] || t('net'); }
+
+function head(){
+  var logo = P.logo ? '<img src="'+esc(P.logo)+'" alt="">' : '<div class="mono">'+esc((P.businessName||'★').trim().charAt(0).toUpperCase())+'</div>';
+  return '<header>'+logo+'<div><h1>'+esc(P.businessName||'Loyalty card')+'</h1>'+(P.intro?'<p class="intro">'+esc(P.intro)+'</p>':'')+'</div></header>';
+}
+function rulesBox(){ return P.terms ? '<div class="box"><h2>'+t('rules')+'</h2><p class="muted" style="white-space:pre-line;margin:0">'+esc(P.terms)+'</p></div>' : ''; }
+
+function qrDraw(el, text, size){
+  if (typeof qrcode !== 'function') return;
+  var q = qrcode(0, 'M'); q.addData(text); q.make();
+  var n = q.getModuleCount(), cv = document.createElement('canvas'), s = Math.max(2, Math.floor((size||240)/(n+8)));
+  cv.width = cv.height = s*(n+8); var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,cv.width,cv.height); g.fillStyle = '#111';
+  for (var r=0;r<n;r++) for (var c=0;c<n;c++) if (q.isDark(r,c)) g.fillRect((c+4)*s,(r+4)*s,s,s);
+  el.innerHTML = ''; el.appendChild(cv);
+}
+
+function cardHtml(c, staff){
+  var shown = c.stamps % c.need, ready = c.rewardsReady;
+  if (ready && shown === 0) shown = c.need;
+  var cells = '';
+  for (var i=1;i<=c.need;i++) cells += '<div class="st'+(i<=shown?' on':'')+(i===c.need?' goal':'')+'">'+(i<=shown?'★':(i===c.need?'🎁':''))+'</div>';
+  var cols = c.need <= 5 ? c.need : (c.need % 4 === 0 && c.need <= 12 ? 4 : 5);
+  var goal = ready ? '<div class="ready">'+esc(ready>1 ? t('readyN',{k:ready,r:c.reward}) : t('ready',{r:c.reward}))+'</div>' : '<div class="goaltxt">'+esc(t('toGo',{k:c.need - (c.stamps % c.need)}))+'</div>';
+  return '<div class="lc"><div class="row"><div><div class="biz">'+esc(P.businessName)+'</div><div class="who">'+esc(c.name)+(staff&&c.phone?' · '+esc(c.phone):'')+'</div></div><div class="count">'+c.stamps+' <small>'+t('stamps')+'</small></div></div>'+
+    '<div class="grid" style="grid-template-columns:repeat('+cols+',1fr)">'+cells+'</div>'+goal+'</div>';
+}
+
+/* ---------- customer ---------- */
+function customerHome(msg){
+  app.innerHTML = head() + '<div class="box"><h2>'+esc(t('collect',{n:P.need,r:P.reward}))+'</h2>'+(msg?'<div class="note">'+esc(msg)+'</div>':'')+
+   '<button class="btn" id="g">'+t('get')+'</button><button class="btn ghost" id="h">'+t('have')+'</button></div>' + rulesBox() + '<div class="foot"><a class="muted" href="'+esc(BOOT.url)+'?staff=1">'+t('staff')+'</a></div>';
+  $('g').onclick = function(){ joinForm(false); };
+  $('h').onclick = findForm;
+}
+function joinForm(staff){
+  var em = P.askEmail === 'no' ? '' : '<label>'+t('email')+(P.askEmail==='required'?'':' <span class="muted">'+t('opt')+'</span>')+'</label><input id="e" type="email" autocomplete="email" maxlength="120">';
+  app.innerHTML = head() + '<div class="box"><h2>'+(staff?t('newCust'):t('get'))+'</h2>'+
+   '<label>'+t('name')+'</label><input id="n" autocomplete="given-name" maxlength="60">'+
+   '<label>'+t('phone')+'</label><input id="p" type="tel" inputmode="tel" autocomplete="tel" maxlength="30">'+ em +
+   '<div class="hp"><input id="w" tabindex="-1" autocomplete="off"></div>'+
+   '<label class="check"><input type="checkbox" id="ok"> <span>'+esc(t('consent',{b:P.businessName}))+(P.privacy?' '+esc(P.privacy):'')+'</span></label>'+
+   '<label class="check"><input type="checkbox" id="mk"> <span>'+t('mk')+'</span></label>'+
+   '<div class="err hidden"></div><button class="btn" id="go">'+t('join')+'</button><button class="link" id="bk">'+t('back')+'</button></div>';
+  $('bk').onclick = staff ? staffHome : function(){ customerHome(); };
+  $('go').onclick = function(){
+    var d = { name: $('n').value, phone: $('p').value, email: $('e') ? $('e').value : '', consent: $('ok').checked, mk: $('mk').checked, w: $('w').value };
+    if (!d.name.trim()) return showErr(t('errName'));
+    if (d.phone.replace(/\D/g,'').length < 6) return showErr(t('errPhone'));
+    if (!d.consent) return showErr(t('errConsent'));
+    if (staff) d.pin = pin;
+    busy(true);
+    api('apiJoin', [d], function(r){
+      busy(false);
+      if (!r.ok) return showErr(errText(r));
+      if (staff) return staffCard(r.card, r.existing ? t('welcomeBack') : t('created'));
+      store.set('lc_id', r.card.id); showCard(r.card, r.existing ? t('welcomeBack') : '');
+    });
+  };
+}
+function findForm(){
+  app.innerHTML = head() + '<div class="box"><h2>'+t('find')+'</h2><p class="muted">'+t('findHint')+'</p><input id="p" type="tel" inputmode="tel" autocomplete="tel"><div class="err hidden"></div><button class="btn" id="go">'+t('find')+'</button><button class="link" id="bk">'+t('back')+'</button></div>';
+  $('bk').onclick = function(){ customerHome(); };
+  $('go').onclick = function(){
+    busy(true);
+    api('apiFind', [$('p').value], function(r){ busy(false); if (!r.ok) return showErr(errText(r)); store.set('lc_id', r.card.id); showCard(r.card); });
+  };
+}
+function showCard(c, msg){
+  var staffUrl = (BOOT.url||'') + '?staff=1&c=' + encodeURIComponent(c.id);
+  app.innerHTML = head() + (msg?'<div class="note" style="margin-bottom:12px">'+esc(msg)+'</div>':'') + cardHtml(c, false) +
+    '<div class="box" style="margin-top:14px"><div class="qr"><div id="q"></div><div class="t">'+t('showStaff')+'<div class="cid">'+esc(c.id)+'</div></div></div><p class="muted" style="margin:12px 0 0">'+t('save')+'</p></div>' +
+    rulesBox() + '<div class="foot">'+t('notYou')+' <button class="link" id="sw">'+t('switchCard')+'</button></div>';
+  qrDraw($('q'), staffUrl, 220);
+  $('sw').onclick = function(){ store.set('lc_id', null); customerHome(); };
+}
+function loadCard(id){
+  app.innerHTML = head() + '<div class="box" style="text-align:center"><span class="spin"></span></div>';
+  api('apiCard', [id], function(r){ if (r.ok) { store.set('lc_id', r.card.id); showCard(r.card); } else { store.set('lc_id', null); customerHome(); } }, function(){ customerHome(t('net')); });
+}
+
+/* ---------- staff ---------- */
+var pin = store.get('lc_pin') || '';
+function staffLogin(err){
+  app.innerHTML = head() + '<div class="box"><h2>'+t('staff')+'</h2><label>'+t('pin')+'</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><label class="check"><input type="checkbox" id="rm" checked> <span>'+t('remember')+'</span></label><div class="err '+(err?'':'hidden')+'">'+esc(err||'')+'</div><button class="btn" id="go">'+t('enter')+'</button></div>';
+  $('pin').focus();
+  $('go').onclick = function(){
+    var p = $('pin').value.trim(); busy(true);
+    api('apiStaffLogin', [p], function(r){ busy(false); if (!r.ok) return showErr(errText(r)); pin = p; store.set('lc_pin', $('rm').checked ? p : null); BOOT.card ? openStaffCard(BOOT.card) : staffHome(); });
+  };
+  $('pin').onkeydown = function(e){ if (e.key === 'Enter') $('go').click(); };
+}
+function staffFail(r){ if (r.error === 'pin' || r.error === 'locked') { pin=''; store.set('lc_pin', null); staffLogin(errText(r)); return true; } return false; }
+function staffHome(){
+  BOOT.card = '';
+  app.innerHTML = head() + '<div class="box"><input id="q" placeholder="'+esc(t('search'))+'" autocomplete="off"><div id="list"></div><button class="btn ghost" id="nc">'+t('newCust')+'</button><p class="muted">'+t('scanHint')+'</p></div>'+
+    '<div class="foot noprint"><button class="link" id="sg">'+t('sign')+'</button> · <button class="link" id="lo">'+t('logout')+'</button></div>';
+  var timer; $('q').oninput = function(){ clearTimeout(timer); var v = this.value; timer = setTimeout(function(){ search(v); }, 350); };
+  $('q').focus();
+  $('nc').onclick = function(){ joinForm(true); };
+  $('sg').onclick = signPage;
+  $('lo').onclick = function(){ pin=''; store.set('lc_pin', null); staffLogin(); };
+}
+function search(v){
+  if (!v.trim()) { $('list').innerHTML=''; return; }
+  $('list').innerHTML = '<p class="muted"><span class="spin"></span></p>';
+  api('apiStaffSearch', [pin, v], function(r){
+    if (!r.ok) { if (!staffFail(r)) $('list').innerHTML = '<p class="err">'+esc(errText(r))+'</p>'; return; }
+    if (!r.list.length) { $('list').innerHTML = '<p class="muted">'+t('noResults')+'</p>'; return; }
+    $('list').innerHTML = r.list.map(function(c,i){ return '<button class="res" data-i="'+i+'"><span><b>'+esc(c.name)+'</b><small>'+esc(c.phone)+' · '+esc(c.id)+'</small></span><span class="pill">'+c.stamps+(c.rewardsReady?' 🎁':'')+'</span></button>'; }).join('');
+    $('list').querySelectorAll('.res').forEach(function(b){ b.onclick = function(){ staffCard(r.list[+b.dataset.i]); }; });
+  });
+}
+function openStaffCard(id){
+  app.innerHTML = head() + '<div class="box" style="text-align:center"><span class="spin"></span></div>';
+  api('apiStaffCard', [pin, id], function(r){ if (!r.ok) { if (!staffFail(r)) staffHome(); return; } staffCard(r.card); });
+}
+function staffCard(c, msg){
+  var adds = ''; for (var i=1;i<=Math.min(P.maxPerVisit,3);i++) adds += '<button class="btn big" data-n="'+i+'">'+t('addStamp',{n:i})+'</button>';
+  app.innerHTML = head() + (msg?'<div class="note" style="margin-bottom:12px">'+esc(msg)+'</div>':'') + cardHtml(c, true) +
+    '<div class="box" style="margin-top:14px"><div class="btns">'+adds+'</div>'+(P.maxPerVisit>3?'<div class="btns"><input id="nn" type="number" min="1" max="'+P.maxPerVisit+'" placeholder="#" style="margin-top:14px;flex:1"><button class="btn" id="addn" style="flex:2">'+t('add')+'</button></div>':'')+
+    (c.rewardsReady?'<button class="btn ghost" id="rd">'+esc(t('useReward',{r:c.reward}))+'</button>':'')+
+    '<div class="err hidden"></div><p class="muted">'+t('last')+': '+esc(c.last||'–')+' · '+t('total')+': '+c.total+' · '+t('redeemed')+': '+c.redeemed+' · '+esc(c.id)+'</p><button class="link" id="bk">'+t('back')+'</button></div>';
+  app.querySelectorAll('[data-n]').forEach(function(b){ b.onclick = function(){ stamp(c, +b.dataset.n, false); }; });
+  if ($('addn')) $('addn').onclick = function(){ var n = +$('nn').value; if (n>=1) stamp(c, n, false); };
+  if ($('rd')) $('rd').onclick = function(){ busy(true); api('apiStaffRedeem', [pin, c.id], function(r){ busy(false); if (!r.ok) { if (!staffFail(r)) showErr(errText(r)); return; } staffCard(r.card, t('used',{s:r.card.stamps})); }); };
+  $('bk').onclick = staffHome;
+}
+function stamp(c, n, force){
+  busy(true);
+  api('apiStaffStamp', [pin, c.id, n, force], function(r){
+    busy(false);
+    if (!r.ok) {
+      if (staffFail(r)) return;
+      if (r.error === 'cooldown') { showErr(t('cool',{w:P.cooldown})); var b = document.createElement('button'); b.className='btn ghost'; b.textContent=t('addAnyway'); b.onclick=function(){ stamp(c, n, true); }; document.querySelector('.err').appendChild(b); return; }
+      return showErr(errText(r));
+    }
+    staffCard(r.card, r.newReward ? t('newReward') + ' ' + t('added',{s:r.card.stamps}) : t('added',{s:r.card.stamps}));
+  });
+}
+function signPage(){
+  document.body.innerHTML = '<div class="sign">'+(P.logo?'<img src="'+esc(P.logo)+'" style="width:90px;height:90px;border-radius:50%;object-fit:cover">':'')+'<h1>'+esc(P.businessName)+'</h1><div class="rw">'+esc(t('collect',{n:P.need,r:P.reward}))+'</div><div id="signqr"></div><div class="scan">'+t('scanJoin')+'</div><p class="noprint"><button class="btn" onclick="window.print()">🖨 '+t('print')+'</button></p></div>';
+  qrDraw(document.getElementById('signqr'), BOOT.url || location.href, 300);
+}
+
+/* ---------- start ---------- */
+if (BOOT.mode === 'staff') { pin ? (BOOT.card ? openStaffCard(BOOT.card) : staffHome()) : staffLogin(); }
+else if (BOOT.mode === 'sign') signPage();
+else { var id = BOOT.card || store.get('lc_id'); id ? loadCard(id) : customerHome(); }
+</script>
+</body>
+</html>
