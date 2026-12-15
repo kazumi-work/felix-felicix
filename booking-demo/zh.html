@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>No-Fee Booking System · live demo</title><meta name="robots" content="noindex">
+<meta name="description" content="Live demo of a booking page that runs on Google Sheets: services, opening hours, no double bookings, email confirmations. One payment, no monthly fee.">
+<title>No-Fee Booking System · live demo</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -60,6 +61,7 @@ textarea{min-height:78px;resize:vertical}
 </style>
 </head>
 <body>
+<div id="dfbar" style="background:#1d2321;color:#fff;font:14px/1.4 -apple-system,Segoe UI,Arial,sans-serif;padding:9px 14px;text-align:center">This is a demo of the <b>No-Fee Booking System</b> ($49, no monthly fee). <a href="https://kazumiwolf.gumroad.com/l/no-fee-booking-system" target="_top" style="color:#ffd76a;font-weight:700">Get it on Gumroad →</a> · <a href="../guides/free-booking-system-google-sheets.html" target="_top" style="color:#cfe3dc">How it works</a></div>
 <div class="wrap" id="app"></div>
 <script>
 var BOOT = {"pub": {"businessName": "Lumi 美甲工作室", "intro": "美甲・美睫・修眉｜30 秒完成預約", "address": "玫瑰街 12 號（示範）", "currency": "NT$", "showPrices": true, "color": "#B5546A", "logo": "", "clock": 24, "askPhone": "optional", "privacy": "", "lang": "zh", "cancelHours": 24, "maxDays": 21, "today": "", "services": [{"name": "凝膠手部", "duration": 60, "price": "1200", "description": "修型、甘皮處理與持久凝膠色。"}, {"name": "凝膠足部", "duration": 75, "price": "1500", "description": "含簡單足部按摩。"}, {"name": "睫毛翹睫＋染色", "duration": 45, "price": "1300", "description": ""}, {"name": "修眉", "duration": 30, "price": "500", "description": ""}]}, "cancel": ""};
