@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Chaser demo: automatic payment reminders from Google Sheets</title>
+<meta name="description" content="Try the No-Fee Invoice Chaser: see which polite payment reminder each unpaid client gets today. Runs in Google Sheets, sends from your Gmail, no monthly fee.">
+<link rel="canonical" href="https://kazumi-work.github.io/felix-felicix/invoice-demo/">
+<style>
+:root{--g:#1d6b4f;--ink:#1f2a2b;--mute:#5f6b6c;--bg:#f6f4ef;--amber:#e8a33d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+#dfbar{background:#1f2a2b;color:#fff;text-align:center;padding:9px 12px;font-size:14px}#dfbar a{color:#ffd08a;font-weight:700}
+.wrap{max-width:1060px;margin:0 auto;padding:18px}
+h1{font-size:26px;margin:8px 0 4px;color:var(--g)}p.lead{margin:0 0 14px;color:var(--mute)}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.p{background:var(--g);color:#fff}button:disabled{opacity:.45;cursor:default}
+input[type=date]{font:inherit;padding:5px 8px;border:1px solid #ccc;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--g);color:#fff;text-align:left;padding:7px 8px;font-weight:600}
+td{padding:7px 8px;border-bottom:1px solid #eee;vertical-align:top}tr.late td{background:#fff4e3}tr.vlate td{background:#fbe6e2}tr.paid td{color:#9aa}
+.scroll{overflow-x:auto}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.st{font-size:12px;border-radius:999px;padding:3px 10px;background:#e7f0ec;color:var(--g)}
+.mail{border:1px solid #e4e4e4;border-radius:10px;margin:10px 0;overflow:hidden}.mail h3{margin:0;font-size:15px;padding:9px 12px;background:#f3f7f5;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mail pre{margin:0;padding:12px;white-space:pre-wrap;font:14px/1.55 inherit;font-family:inherit}
+.tag{font-size:12px;background:var(--amber);color:#fff;border-radius:999px;padding:1px 9px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.tile{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.tile b{display:block;font-size:22px;color:var(--g)}.tile span{font-size:13px;color:var(--mute)}
+.cta{background:var(--g);color:#fff;border-radius:14px;padding:18px;text-align:center}.cta a{display:inline-block;margin-top:8px;background:#ffd08a;color:#1f2a2b;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none}
+.small{font-size:13px;color:var(--mute)}
+</style></head><body>
+<div id="dfbar">DEMO · nothing is emailed · data stays in this tab · <a href="https://kazumiwolf.gumroad.com/l/invoice-chaser">Get the Invoice Chaser on Gumroad →</a></div>
+<div class="wrap">
+<h1>No-Fee Invoice Chaser · live demo</h1>
+<p class="lead">This is what the Google Sheet does every morning: it checks each unpaid invoice and emails the client the reminder that is due, from your own Gmail. Move the date and watch the reminders change.</p>
+<div class="tiles" id="tiles"></div>
+<div class="card" style="margin-top:16px">
+ <div class="bar"><b>Pretend today is</b> <button id="m1">−1 day</button><input type="date" id="day"><button id="p1">+1 day</button><button id="p7">+7 days</button><button id="reset">Reset</button></div>
+ <div class="stages" id="stages"></div>
+</div>
+<div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Reminders due today <span id="cnt" class="tag"></span></h2><button class="p" id="send">Send these (pretend)</button></div><div id="mails"></div></div>
+<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Invoices tab</h2><div class="scroll"><table id="tbl"></table></div><p class="small">In the real sheet you click a row and choose 💸 Invoice Chaser → Mark selected invoice as paid. Reminders for that invoice stop at once.</p></div>
+<div class="cta"><b style="font-size:19px">Stop writing “just following up” emails by hand.</b><br>Google Sheets template + script · 5 editable reminder emails · part payments · optional late fee · dashboard · no monthly fee<br><a href="https://kazumiwolf.gumroad.com/l/invoice-chaser">Get it on Gumroad</a></div>
+<p class="small">Sample names, emails and amounts are made up. The real template sends plain-text emails from the Gmail account that owns the sheet, and logs each one.</p>
+</div>
+<script>
+/* Invoice Chaser — pure helpers (no Google services; tested in Node). */
+
+/** 'yyyy-MM-dd' → whole days since 1970 (UTC, no time zone drift). */
+function dayNum_(ymd) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+  if (!m) return null;
+  return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+}
+function ymdFromNum_(n) { var d = new Date(n * 86400000); return d.toISOString().slice(0, 10); }
+
+/** Money text → cents. '1,250.50' / '$1250' / 1250.5 → 125050. Bad → null. */
+function toCents_(v) {
+  if (typeof v === 'number') return isFinite(v) ? Math.round(v * 100) : null;
+  var s = String(v == null ? '' : v).replace(/[^0-9.\-]/g, '');
+  if (!s || s === '-' || s === '.') return null;
+  var n = parseFloat(s);
+  return isFinite(n) ? Math.round(n * 100) : null;
+}
+function money_(cents, sym, dec) {
+  var neg = cents < 0, c = Math.abs(Math.round(cents || 0));
+  var whole = Math.floor(c / 100), part = c % 100;
+  var w = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var showDec = dec === true || (dec !== false && part !== 0);
+  return (neg ? '-' : '') + (sym || '') + w + (showDec ? '.' + (part < 10 ? '0' : '') + part : '');
+}
+
+/** Email tab rows → stages sorted by offset. row: {name, offset, subject, body, on} */
+function cleanStages_(rows) {
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r || !String(r.name || '').trim()) continue;
+    if (/^(no|off|n)$/i.test(String(r.on || '').trim())) continue;
+    var off = parseInt(String(r.offset).replace(/[^\-0-9]/g, ''), 10);
+    if (!isFinite(off) || !String(r.subject || '').trim() || !String(r.body || '').trim()) continue;
+    out.push({ name: String(r.name).trim(), offset: off, subject: String(r.subject), body: String(r.body) });
+  }
+  out.sort(function (a, b) { return a.offset - b.offset; });
+  return out;
+}
+
+/**
+ * Which reminder (if any) is due for one invoice.
+ * stages: cleanStages_ output. daysLate: today − due date (negative = not due yet).
+ * sentName: name of the last stage already sent ('' = none). lastSentAgo: days since last email (null = never).
+ * minGap: minimum days between two emails for the same invoice.
+ * Only the LATEST stage that has been reached is sent, never a backlog of older ones.
+ */
+function pickStage_(stages, daysLate, sentName, lastSentAgo, minGap) {
+  var sentIdx = -1, i;
+  for (i = 0; i < stages.length; i++) if (stages[i].name === sentName) sentIdx = i;
+  var reach = -1;
+  for (i = 0; i < stages.length; i++) if (stages[i].offset <= daysLate) reach = i;
+  if (reach < 0 || reach <= sentIdx) return null;
+  if (lastSentAgo != null && lastSentAgo < (minGap || 0)) return null;
+  return stages[reach];
+}
+
+/** Simple late fee: pct per 30 days late, pro-rated by day, on the balance. Returns cents. */
+function lateFee_(balanceCents, pctPerMonth, daysLate, graceDays) {
+  var d = daysLate - (graceDays || 0);
+  if (!(pctPerMonth > 0) || d <= 0 || balanceCents <= 0) return 0;
+  return Math.round(balanceCents * (pctPerMonth / 100) * (d / 30));
+}
+
+/** {placeholders} → values. Unknown placeholders stay as they are so the owner notices them. */
+function fill_(tpl, vars) {
+  return String(tpl).replace(/\{([a-z_]+)\}/gi, function (m, k) {
+    k = k.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(vars, k) && vars[k] != null ? String(vars[k]) : m;
+  });
+}
+
+/** Aging bucket name for the dashboard. */
+function bucket_(daysLate) {
+  if (daysLate <= 0) return 'Not due yet';
+  if (daysLate <= 30) return '1–30 days late';
+  if (daysLate <= 60) return '31–60 days late';
+  if (daysLate <= 90) return '61–90 days late';
+  return '90+ days late';
+}
+
+function validEmail_(s) { return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(s || '').trim()); }
+
+/** Is this status chased? */
+function chased_(status) { return /^(unpaid|partly paid|)$/i.test(String(status || '').trim()); }
+
+
+var EM=[{"name": "Heads-up", "offset": -3, "on": "Yes", "subject": "Friendly reminder: invoice {invoice} is due {due}", "body": "Hi {contact},\n\nJust a friendly heads-up that invoice {invoice} for {amount} is due on {due}.\n\n{pay}\nYou can view the invoice here: {link}\n\nIf it's already on its way, thank you, and please ignore this note.\n\nBest,\n{name}\n{business}"}, {"name": "Due today", "offset": 0, "on": "Yes", "subject": "Invoice {invoice} is due today", "body": "Hi {contact},\n\nA quick note that invoice {invoice} ({balance}) is due today, {due}.\n\n{pay}\nInvoice: {link}\n\nIf you've already paid, thank you! Just reply and let me know so I can update my records.\n\nBest,\n{name}"}, {"name": "Gentle nudge", "offset": 7, "on": "Yes", "subject": "Invoice {invoice} is now {days_late} days overdue", "body": "Hi {contact},\n\nI hope all is well. My records show that invoice {invoice} for {balance} was due on {due} and is now {days_late} days overdue.\n\nCould you let me know when I can expect payment?\n{pay}\nInvoice: {link}\n\nIf there's a problem with the invoice, just reply and we'll sort it out.\n\nThanks,\n{name}"}, {"name": "Firm", "offset": 14, "on": "Yes", "subject": "Second reminder: invoice {invoice} ({balance}) is overdue", "body": "Hi {contact},\n\nI'm following up again on invoice {invoice} for {balance}, which was due on {due} ({days_late} days ago). I haven't received payment or a reply yet.\n\nPlease arrange payment this week:\n{pay}\nInvoice: {link}\n\nIf you need to split the payment, reply and we can agree on dates.\n\nRegards,\n{name}\n{business}"}, {"name": "Final notice", "offset": 30, "on": "Yes", "subject": "Final notice: invoice {invoice} is {days_late} days overdue", "body": "Hi {contact},\n\nThis is my final reminder about invoice {invoice} for {balance}, which was due on {due} and is now {days_late} days overdue.\n\nPlease pay, or reply with a payment date, within 7 days. After that I will need to pause any ongoing work and follow the next steps in our agreement.\n\n{pay}\nInvoice: {link}\n\nRegards,\n{name}\n{business}"}];
+var STAGES=cleanStages_(EM);
+var CFG={business:'Pixel & Pine Studio',name:'Mia',symbol:'$',pay:'Pay by bank transfer to Pixel & Pine Studio, account 0000 0000 (example), or by card: https://your-payment-link.example',gap:3};
+function todayYmd(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+var T0=dayNum_(todayYmd()),T=T0,INV;
+function init(){INV=[
+ {num:'INV-1041',client:'Northwind Café',contact:'Sam',email:'sam@example.com',amount:1200,paid:0,due:T0+3,status:'Unpaid',last:'',sentOn:null,link:'https://example.com/inv-1041.pdf'},
+ {num:'INV-1040',client:'Lumen Dental',contact:'Dr. Patel',email:'office@example.com',amount:3200,paid:0,due:T0,status:'Unpaid',last:'Heads-up',sentOn:T0-3,link:''},
+ {num:'INV-1038',client:'Bloom Florist',contact:'Priya',email:'priya@example.com',amount:850,paid:0,due:T0-7,status:'Unpaid',last:'Due today',sentOn:T0-7,link:''},
+ {num:'INV-1032',client:'Atlas Fitness',contact:'Jordan',email:'jordan@example.com',amount:2400,paid:1000,due:T0-21,status:'Partly paid',last:'Gentle nudge',sentOn:T0-14,link:''},
+ {num:'INV-1029',client:'Harbor Books',contact:'Lena',email:'lena@example.com',amount:600,paid:600,due:T0-30,status:'Paid',last:'Gentle nudge',sentOn:T0-23,link:''}];T=T0;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function compose(r,st,late){var bal=Math.round((r.amount-r.paid)*100);var v={contact:r.contact,client:r.client,invoice:r.num,amount:money_(r.amount*100,CFG.symbol),balance:money_(bal,CFG.symbol),due:nice(r.due),days_late:String(Math.max(0,late)),days_left:String(Math.max(0,-late)),pay:CFG.pay,link:r.link,business:CFG.business,name:CFG.name,late_fee:'$0',total_due:money_(bal,CFG.symbol)};var b=fill_(st.body,v);if(!r.link)b=b.replace(/^.*\{link\}.*$\n?/gm,'');return{subject:fill_(st.subject,v),body:b};}
+function nice(n){var y=ymdFromNum_(n).split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+y[1]-1]+' '+(+y[2])+', '+y[0];}
+function plan(){var out=[];INV.forEach(function(r,i){if(!chased_(r.status)||r.amount-r.paid<=0)return;var late=T-r.due;var st=pickStage_(STAGES,late,r.last,r.sentOn==null?null:T-r.sentOn,CFG.gap);if(st)out.push({i:i,st:st,late:late,m:compose(r,st,late)});});return out;}
+function render(){
+ document.getElementById('day').value=ymdFromNum_(T);
+ document.getElementById('stages').innerHTML='Reminder schedule: '+STAGES.map(function(s){return '<span class="st">'+esc(s.name)+' · '+(s.offset===0?'due date':(s.offset<0?Math.abs(s.offset)+' days before':s.offset+' days after'))+'</span>';}).join('');
+ var p=plan();document.getElementById('cnt').textContent=p.length;document.getElementById('send').disabled=!p.length;
+ document.getElementById('mails').innerHTML=p.length?p.map(function(x){var r=INV[x.i];return '<div class="mail"><h3><span>To: '+esc(r.contact)+' &lt;'+esc(r.email)+'&gt; · '+esc(r.num)+'</span><span class="tag">'+esc(x.st.name)+'</span></h3><pre><b>Subject: '+esc(x.m.subject)+'</b>\n\n'+esc(x.m.body)+'</pre></div>';}).join(''):'<p class="small">No reminders are due on this day. Try +1 day or +7 days.</p>';
+ var owed=0,over=0,n=0;INV.forEach(function(r){if(chased_(r.status)){owed+=r.amount-r.paid;if(T-r.due>0){over+=r.amount-r.paid;n++;}}});
+ document.getElementById('tiles').innerHTML='<div class="tile"><b>'+money_(owed*100,'$')+'</b><span>still owed</span></div><div class="tile"><b>'+money_(over*100,'$')+'</b><span>overdue ('+n+' invoices)</span></div><div class="tile"><b>'+p.length+'</b><span>reminders going out today</span></div><div class="tile"><b>$0/mo</b><span>no subscription</span></div>';
+ var h='<tr><th>Invoice #</th><th>Client</th><th>Balance</th><th>Due date</th><th>Days late</th><th>Status</th><th>Last reminder</th><th></th></tr>';
+ INV.forEach(function(r,i){var late=T-r.due,cls=r.status==='Paid'?'paid':late>30?'vlate':late>0?'late':'';h+='<tr class="'+cls+'"><td>'+esc(r.num)+'</td><td>'+esc(r.client)+'</td><td>'+money_((r.amount-r.paid)*100,'$')+'</td><td>'+ymdFromNum_(r.due)+'</td><td>'+(r.status==='Paid'?'':late)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.last||'')+(r.sentOn!=null?' · '+ymdFromNum_(r.sentOn):'')+'</td><td>'+(r.status==='Paid'?'':'<button data-paid="'+i+'">Mark paid</button>')+'</td></tr>';});
+ document.getElementById('tbl').innerHTML=h;
+}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.paid!=null){var r=INV[+b.dataset.paid];r.status='Paid';r.paid=r.amount;}
+ else if(b.id==='m1')T--;else if(b.id==='p1')T++;else if(b.id==='p7')T+=7;else if(b.id==='reset')init();
+ else if(b.id==='send'){plan().forEach(function(x){INV[x.i].last=x.st.name;INV[x.i].sentOn=T;});}
+ render();});
+document.getElementById('day').addEventListener('change',function(){var n=dayNum_(this.value);if(n!=null){T=n;render();}});
+init();render();
+</script></body></html>
